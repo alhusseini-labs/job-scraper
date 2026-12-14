@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MENA Job Intelligence — Job Scraper Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">MJ</div>
+        <div>
+          <div class="brand-title">MENA Job Intelligence</div>
+          <div class="brand-sub">Production ETL Pipeline &amp; Explorer</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="explorer" role="tab" aria-selected="true">
+          Job Explorer
+        </button>
+        <button class="nav-tab" data-tab="analytics" role="tab" aria-selected="false">
+          MENA Analytics
+        </button>
+        <button class="nav-tab" data-tab="pipeline" role="tab" aria-selected="false">
+          Pipeline Control
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span id="health-pill" class="status-pill status-idle">
+          <span class="dot"></span>
+          <span id="health-text">Ready</span>
+        </span>
+        <a href="/docs" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">API Docs ↗</a>
+        <button id="theme-toggle" class="btn btn-ghost btn-sm" title="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Key metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Jobs</div>
+        <div class="kpi-value" id="kpi-active">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Hiring Companies</div>
+        <div class="kpi-value" id="kpi-companies">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Remote Roles</div>
+        <div class="kpi-value" id="kpi-remote">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Salary Disclosed</div>
+        <div class="kpi-value" id="kpi-salary">—</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: JOB EXPLORER -->
+    <section id="tab-explorer" class="tab-panel active">
+      <div class="filter-bar card">
+        <input id="filter-q" type="search" class="input" placeholder="Search title, company, or description..." />
+        <select id="filter-country" class="select">
+          <option value="">All Countries</option>
+          <option value="AE">UAE (AE)</option>
+          <option value="SA">Saudi Arabia (SA)</option>
+          <option value="EG">Egypt (EG)</option>
+          <option value="QA">Qatar (QA)</option>
+          <option value="KW">Kuwait (KW)</option>
+          <option value="JO">Jordan (JO)</option>
+          <option value="BH">Bahrain (BH)</option>
+          <option value="OM">Oman (OM)</option>
+        </select>
+        <select id="filter-seniority" class="select">
+          <option value="">All Seniority</option>
+          <option value="entry">Entry</option>
+          <option value="junior">Junior</option>
+          <option value="mid">Mid</option>
+          <option value="senior">Senior</option>
+          <option value="lead">Lead</option>
+          <option value="manager">Manager</option>
+          <option value="director">Director</option>
+        </select>
+        <input id="filter-skill" type="text" class="input input-sm" placeholder="Skill (e.g. Python)" />
+        <label class="checkbox-label">
+          <input id="filter-remote" type="checkbox" />
+          <span>Remote only</span>
+        </label>
+        <button id="filter-apply" class="btn btn-primary">Search</button>
+        <button id="filter-reset" class="btn btn-ghost">Reset</button>
+      </div>
+
+      <div class="results-meta">
+        <span id="results-count">Loading jobs...</span>
+        <div class="pagination">
+          <button id="page-prev" class="btn btn-ghost btn-sm" disabled>← Prev</button>
+          <span id="page-info" class="muted">Page 1</span>
+          <button id="page-next" class="btn btn-ghost btn-sm" disabled>Next →</button>
+        </div>
+      </div>
+
+      <div id="jobs-grid" class="jobs-grid"></div>
+    </section>
+
+    <!-- TAB 2: MENA ANALYTICS -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Top In-Demand Technical Skills</h3>
+            <span class="muted">Click any skill to filter jobs</span>
+          </div>
+          <div id="chart-skills" class="bar-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Jobs by MENA Country</h3>
+            <span class="muted">Active listings</span>
+          </div>
+          <div id="chart-countries" class="bar-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Seniority Distribution</h3>
+          </div>
+          <div id="chart-seniority" class="bar-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Top Hiring Companies</h3>
+          </div>
+          <div id="chart-companies" class="bar-chart"></div>
+        </div>
+      </div>
+
+      <div class="card mt-lg">
+        <div class="card-header">
+          <h3>Salary Benchmarks by Currency</h3>
+          <span class="muted">Average disclosed min / max</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Currency</th>
+                <th>Disclosed Jobs</th>
+                <th>Avg Min</th>
+                <th>Avg Max</th>
+              </tr>
+            </thead>
+            <tbody id="table-salary"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PIPELINE CONTROL -->
+    <section id="tab-pipeline" class="tab-panel">
+      <div class="pipeline-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Trigger ETL Pipeline Run</h3>
+            <span class="muted">Extract → Transform → Load</span>
+          </div>
+          <form id="pipeline-form" class="pipeline-form">
+            <div class="form-row">
+              <label for="run-pages">Pages per site</label>
+              <input id="run-pages" type="number" class="input input-sm" min="1" max="10" value="1" />
+            </div>
+            <div class="form-row checkbox-row">
+              <label class="checkbox-label">
+                <input id="run-csv" type="checkbox" />
+                <span>Export CSV snapshot</span>
+              </label>
+              <label class="checkbox-label">
+                <input id="run-stale" type="checkbox" />
+                <span>Mark unseen jobs inactive</span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button id="run-submit" type="submit" class="btn btn-primary">
+                ▶ Run Enabled Sites
+              </button>
+              <span id="run-feedback" class="muted"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Configured Site Adapters</h3>
+            <span class="muted">From configs/sites.yml</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Site</th>
+                  <th>Adapter</th>
+                  <th>Status</th>
+                  <th>Mode</th>
+                  <th>Rate (rpm)</th>
+                </tr>
+              </thead>
+              <tbody id="table-sites"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-lg">
+        <div class="card-header">
+          <h3>Recent Pipeline Runs</h3>
+          <button id="runs-refresh" class="btn btn-ghost btn-sm">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Run ID</th>
+                <th>Status</th>
+                <th>Sites</th>
+                <th>Extracted</th>
+                <th>Transformed</th>
+                <th>Loaded</th>
+                <th>Errors</th>
+                <th>Started (UTC)</th>
+              </tr>
+            </thead>
+            <tbody id="table-runs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-over Job Detail Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="job-drawer" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawer-title">Job Title</h2>
+        <div id="drawer-subtitle" class="muted">Company · Location</div>
+      </div>
+      <button id="drawer-close" class="btn btn-ghost btn-sm" aria-label="Close">✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

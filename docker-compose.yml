@@ -57,5 +57,26 @@ services:
       - ./data:/app/data
     command: ["pipeline", "--all", "--export-parquet", "--mark-stale"]
 
+  web:
+    build:
+      context: .
+      target: base
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      JOB_SCRAPER_ENVIRONMENT: production
+      JOB_SCRAPER_LOG_LEVEL: ${JOB_SCRAPER_LOG_LEVEL:-INFO}
+      JOB_SCRAPER_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-job_scraper}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-job_scraper}
+      JOB_SCRAPER_ALERT_WEBHOOK_URL: ${JOB_SCRAPER_ALERT_WEBHOOK_URL:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    command: ["web", "--host", "0.0.0.0", "--port", "8000"]
+
 volumes:
   pg_data:

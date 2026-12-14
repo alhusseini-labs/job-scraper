@@ -27,13 +27,13 @@ jobs:
         pip install -r requirements.txt
     
     - name: Run Black (code formatting check)
-      run: black --check extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py
+      run: black --check api/ extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py
     
     - name: Run Flake8 (linting)
-      run: flake8 extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py --max-line-length=100 --extend-ignore=E203,W503
+      run: flake8 api/ extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py --max-line-length=100 --extend-ignore=E203,W503
     
     - name: Run MyPy (type checking)
-      run: mypy extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py --ignore-missing-imports
+      run: mypy api/ extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py --ignore-missing-imports
 
   test:
     name: Test Suite

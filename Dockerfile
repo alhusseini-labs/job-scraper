@@ -11,6 +11,7 @@ WORKDIR /app
 RUN groupadd --system appuser && useradd --system --gid appuser appuser
 
 COPY pyproject.toml README.md LICENSE alembic.ini ./
+COPY api/ ./api/
 COPY core/ ./core/
 COPY extract/ ./extract/
 COPY transform/ ./transform/

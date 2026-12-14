@@ -33,6 +33,8 @@ dependencies = [
 	"tqdm>=4.66.1",
 	"pathvalidate>=3.2.0",
 	"python-slugify>=8.0.1",
+	"fastapi>=0.111.0",
+	"uvicorn[standard]>=0.30.0",
 ]
 
 # CLI entry point (adjust callable if different)
@@ -70,6 +72,7 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["."]
 include = [
+	"api*",
 	"core*",
 	"job_scraper*",
 	"extract*",

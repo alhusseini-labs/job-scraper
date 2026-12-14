@@ -294,6 +294,18 @@ def scrape(all_sites: bool, site: str, pages: int, output: Optional[Path]) -> No
         raise click.ClickException("Some sites failed: " + "; ".join(failures))
 
 
+@cli.command()
+@click.option("--host", default="127.0.0.1", show_default=True, help="Host interface to bind")
+@click.option("--port", type=int, default=8000, show_default=True, help="Port to listen on")
+@click.option("--reload", "reload_server", is_flag=True, help="Enable auto-reload for dev")
+def web(host: str, port: int, reload_server: bool) -> None:
+    """Start the FastAPI REST API and Web Dashboard server."""
+    import uvicorn
+
+    click.echo(f"Starting MENA Job Intelligence Web UI at http://{host}:{port}")
+    uvicorn.run("api.app:app", host=host, port=port, reload=reload_server)
+
+
 def main() -> None:
     """Entry point for setuptools console script."""
     from extract.utils.logger import init_logging_from_env

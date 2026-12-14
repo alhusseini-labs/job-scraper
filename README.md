@@ -29,7 +29,8 @@ Designed for Data Engineering & Python practice using real-world scraping and pi
   - **Extract:** Shared `BaseScraper`, RFC-aligned `RobotsPolicy`, same-site URL guard, dynamic scraper registry, optional Playwright `BrowserFetcher`, and reference Dr.Job UAE adapter (`drjobs`).
   - **Transform:** Bilingual Arabic/English text normalization, Eastern Arabic numeral conversion, PII scrubbing, rule-driven salary/seniority/location/skill extractors (`configs/rules/`), cross-board deduplication, and JSONL quarantine.
   - **Load:** SQLAlchemy 2.0 ORM (`companies`, `jobs`, `job_skills`, `pipeline_runs`), idempotent upserts with lifecycle tracking (`first_seen_at`, `last_seen_at`, `is_active`), Alembic migrations, and CSV / date-partitioned Parquet exports.
-  - **Orchestrate & Operate:** `PipelineRunner` with per-site failure isolation, full CLI (`pipeline`, `scrape`, `transform`, `load`, `status`, `sites`), Prefect flows, webhook drift/failure alerts, and Docker Compose production stack.
+  - **Web Dashboard & REST API:** FastAPI backend (`/api/jobs`, `/api/analytics`, `/api/sites`, `/api/runs`, `/api/pipeline/run`, Swagger `/docs`) with a built-in dark/light SPA dashboard featuring **Job Explorer**, **MENA Market Analytics**, and **Pipeline Control Center**.
+  - **Orchestrate & Operate:** `PipelineRunner` with per-site failure isolation, full CLI (`web`, `pipeline`, `scrape`, `transform`, `load`, `status`, `sites`), Prefect flows, webhook drift/failure alerts, and Docker Compose production stack.
 - **Supported site:** `drjobs` is active; additional MENA boards in `configs/sites.yml` are disabled until their adapters and ToS/robots.txt checks are completed (see [docs/site_compliance_matrix.md](docs/site_compliance_matrix.md) and [docs/adding_a_site_adapter.md](docs/adding_a_site_adapter.md)).
 - **Responsible use:** All scrapers enforce `robots.txt` and same-site boundaries and never bypass logins or CAPTCHAs. Review site Terms of Service before use.
 
@@ -102,6 +103,14 @@ playwright install chromium
 
 # ▶️ Quick Start
 
+### **Launch the Web Dashboard & REST API**
+
+```bash
+python cli.py web
+```
+
+Open **http://127.0.0.1:8000** for the interactive **MENA Job Intelligence** dashboard (Job Explorer, MENA Analytics, and Pipeline Control Center) and **http://127.0.0.1:8000/docs** for Swagger API docs.
+
 ### **Run the full ETL pipeline locally**
 
 ```bash
@@ -130,7 +139,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Prefect UI will be available at `http://localhost:4200` and PostgreSQL at `localhost:5432`. See [docs/adr/0001-production-stack.md](docs/adr/0001-production-stack.md) for architecture decisions.
+Web Dashboard will be available at `http://localhost:8000`, Prefect UI at `http://localhost:4200`, and PostgreSQL at `localhost:5432`. See [docs/adr/0001-production-stack.md](docs/adr/0001-production-stack.md) for architecture decisions.
 
 ---
 
