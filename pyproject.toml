@@ -16,19 +16,25 @@ classifiers = [
 
 # runtime dependencies (kept in sync with requirements.txt)
 dependencies = [
-	"requests==2.31.0",
-	"beautifulsoup4==4.12.2",
-	"lxml==4.9.3",
-	"selenium==4.15.2",
-	"pandas==2.1.3",
-	"pydantic==2.5.0",
-	"sqlalchemy==2.0.23",
-	"pyyaml==6.0.1",
-	"python-dotenv==1.0.0",
-	"click==8.1.7",
-	"python-dateutil==2.8.2",
-	"pytz==2023.3",
-	"tqdm==4.66.1",
+	"requests>=2.31.0",
+	"beautifulsoup4>=4.12.2",
+	"lxml>=4.9.3",
+	"pandas>=2.1.3",
+	"pyarrow>=15.0.0",
+	"pydantic>=2.5.0",
+	"sqlalchemy>=2.0.23",
+	"alembic>=1.13.0",
+	"psycopg[binary]>=3.1.18",
+	"pyyaml>=6.0.1",
+	"python-dotenv>=1.0.0",
+	"click>=8.1.7",
+	"python-dateutil>=2.8.2",
+	"pytz>=2023.3",
+	"tqdm>=4.66.1",
+	"pathvalidate>=3.2.0",
+	"python-slugify>=8.0.1",
+	"fastapi>=0.111.0",
+	"uvicorn[standard]>=0.30.0",
 ]
 
 # CLI entry point (adjust callable if different)
@@ -36,14 +42,22 @@ dependencies = [
 job-scraper = "job_scraper.cli:main"
 
 [project.optional-dependencies]
+browser = [
+	"playwright>=1.45.0",
+]
+orchestration = [
+	"prefect>=3.0.0",
+]
 dev = [
-	"pytest==7.4.3",
-	"pytest-cov==4.1.0",
-	"pytest-mock==3.12.0",
-	"black==23.11.0",
-	"flake8==6.1.0",
-	"mypy==1.7.1",
-	"pre-commit",
+	"pytest>=7.4.3",
+	"pytest-cov>=4.1.0",
+	"pytest-mock>=3.12.0",
+	"black>=23.11.0",
+	"flake8>=6.1.0",
+	"mypy>=1.7.1",
+	"types-PyYAML>=6.0.12",
+	"types-requests>=2.31.0",
+	"pre-commit>=3.6.0",
 ]
 
 [project.urls]
@@ -58,6 +72,7 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["."]
 include = [
+	"api*",
 	"core*",
 	"job_scraper*",
 	"extract*",

@@ -1,38 +1,112 @@
 # configs/sites.yml
-# Tunable per-site settings. Enable a site by setting `enabled: true`.
-wuzzuf:
+# Job Scraper Sites Configuration
+# Each site has its own configuration for scraping parameters.
+# Only implemented and compliant sites should have `enabled: true`.
+# `rate_limit` is measured in requests per minute.
+# `fetch_mode` is one of: "http", "api", "browser" (Playwright).
+
+drjobs:
   enabled: true
+  base_url: "https://www.drjobs.ae"
+  search_url: "https://www.drjobs.ae/jobs"
+  fetch_mode: "http"
+  rate_limit: 10
+  max_pages: 50
+  timeout: 30
+  max_retries: 3
+  requires_auth: false
+  selectors:
+    job_card: "div.card-item.job-card"
+    job_link: "a.job-card-stretched-link"
+    title: "h2.job-name"
+    company: "p.company-name"
+    location: "div.location"
+    description: "p.job-desc-attr"
+    posted_date: "div.posted-date"
+    job_type: "span.job-type"
+
+# Planned adapters (disabled until implemented & ToS/robots.txt verified)
+wuzzuf:
+  enabled: false
   base_url: "https://wuzzuf.net"
-  start_page: 1
-  max_pages: 3
-  rate_limit: 1.0  # seconds between requests
+  search_url: "https://wuzzuf.net/search/jobs"
+  fetch_mode: "http"
+  rate_limit: 10
+  max_pages: 50
+  timeout: 30
+  requires_auth: false
+  selectors:
+    job_card: "div.css-1gatmva"
+    title: "h2 a"
+    company: "a[data-test='job-card-company-name']"
+    location: "span[data-test='job-card-location']"
+    posted_date: "div[data-test='job-card-posted-date']"
 
 gulftalent:
-  enabled: true
+  enabled: false
   base_url: "https://www.gulftalent.com"
-  start_page: 1
-  max_pages: 2
-  rate_limit: 2.0
+  search_url: "https://www.gulftalent.com/jobs"
+  fetch_mode: "browser"
+  rate_limit: 5
+  max_pages: 30
+  timeout: 45
+  requires_auth: false
+  selectors:
+    job_card: "div.job-result"
+    title: "h3.job-title"
+    company: "span.company"
 
-# add other sites following the same structure
 bayt:
   enabled: false
   base_url: "https://www.bayt.com"
-  start_page: 1
-  max_pages: 5
-  rate_limit: 1.5
+  search_url: "https://www.bayt.com/en/egypt/jobs"
+  fetch_mode: "api"
+  rate_limit: 15
+  max_pages: 100
+  timeout: 30
+  requires_auth: false
+  selectors:
+    job_card: "li.has-pointer-d"
+    title: "h2.job-title"
+    company: "b.company-name"
+    location: "span.location"
 
 naukrigulf:
-  enabled: true
-  base_url: "https://www.naukrigulf.com"
-  start_page: 1
-  max_pages: 4
-  rate_limit: 1.0
-
-monstergulf:
   enabled: false
-  base_url: "https://www.monstergulf.com"
-  start_page: 1
-  max_pages: 3
-  rate_limit: 2.0
+  base_url: "https://www.naukrigulf.com"
+  search_url: "https://www.naukrigulf.com/jobs-in-uae"
+  fetch_mode: "http"
+  rate_limit: 12
+  max_pages: 50
+  timeout: 30
+  requires_auth: false
 
+tanqeeb:
+  enabled: false
+  base_url: "https://www.tanqeeb.com"
+  search_url: "https://www.tanqeeb.com/en/jobs"
+  fetch_mode: "http"
+  rate_limit: 10
+  max_pages: 40
+  timeout: 30
+  requires_auth: false
+
+laimoon:
+  enabled: false
+  base_url: "https://www.laimoon.com"
+  search_url: "https://www.laimoon.com/jobs"
+  fetch_mode: "http"
+  rate_limit: 8
+  max_pages: 30
+  timeout: 30
+  requires_auth: false
+
+akhtaboot:
+  enabled: false
+  base_url: "https://www.akhtaboot.com"
+  search_url: "https://www.akhtaboot.com/en/jobs"
+  fetch_mode: "http"
+  rate_limit: 10
+  max_pages: 40
+  timeout: 30
+  requires_auth: false

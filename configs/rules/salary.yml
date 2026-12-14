@@ -1,0 +1,69 @@
+# Salary Parsing Rules
+# Patterns to extract salary information from English and Arabic text
+
+currencies:
+  EGP:
+    symbols: ["EGP", "LE", "L.E.", "جنيه", "ج.م"]
+    pattern: '(?:(?<![A-Za-z])(?:EGP|L\.?E\.?)(?![A-Za-z])|جنيه(?:\s*مصري)?|ج\.م)'
+  AED:
+    symbols: ["AED", "DH", "DHS", "درهم"]
+    pattern: '(?:(?<![A-Za-z])(?:AED|DHS?)(?![A-Za-z])|درهم(?:\s*إماراتي)?)'
+  SAR:
+    symbols: ["SAR", "SR", "ريال"]
+    pattern: '(?:(?<![A-Za-z])(?:SAR|SR)(?![A-Za-z])|ريال(?:\s*سعودي)?)'
+  KWD:
+    symbols: ["KWD", "KD", "دينار كويتي"]
+    pattern: '(?:(?<![A-Za-z])(?:KWD|KD)(?![A-Za-z])|دينار\s*كويتي)'
+  QAR:
+    symbols: ["QAR", "QR", "ريال قطري"]
+    pattern: '(?:(?<![A-Za-z])(?:QAR|QR)(?![A-Za-z])|ريال\s*قطري)'
+  OMR:
+    symbols: ["OMR", "ريال عماني"]
+    pattern: '(?:(?<![A-Za-z])OMR(?![A-Za-z])|ريال\s*عماني)'
+  BHD:
+    symbols: ["BHD", "BD", "دينار بحريني"]
+    pattern: '(?:(?<![A-Za-z])(?:BHD|BD)(?![A-Za-z])|دينار\s*بحريني)'
+  JOD:
+    symbols: ["JOD", "JD", "دينار أردني"]
+    pattern: '(?:(?<![A-Za-z])(?:JOD|JD)(?![A-Za-z])|دينار\s*أردني)'
+  USD:
+    symbols: ["USD", "$", "دولار"]
+    pattern: '(?:(?<![A-Za-z])USD(?![A-Za-z])|\$|دولار)'
+  EUR:
+    symbols: ["EUR", "€", "يورو"]
+    pattern: '(?:(?<![A-Za-z])EUR(?![A-Za-z])|€|يورو)'
+
+range_patterns:
+  - pattern: '(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{3,7}(?:\.\d{1,2})?)\s*(?:-|–|—)\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{3,7}(?:\.\d{1,2})?)'
+    description: "5000 - 7000 or 5,000 - 7,000"
+  - pattern: '(\d{1,3}(?:,\d{3})+|\d{3,7})\s*to\s*(\d{1,3}(?:,\d{3})+|\d{3,7})'
+    description: "5000 to 7000"
+  - pattern: '(\d{1,3}(?:,\d{3})+|\d{3,7})\s*(?:إلى|الي|حتى)\s*(\d{1,3}(?:,\d{3})+|\d{3,7})'
+    description: "Arabic: 5000 إلى 7000"
+
+minimum_patterns:
+  - pattern: '(\d{1,3}(?:,\d{3})+|\d{3,7})\s*\+'
+    description: "5000+"
+  - pattern: 'من\s*(\d{1,3}(?:,\d{3})+|\d{3,7})'
+    description: "Arabic: من 5000"
+  - pattern: 'starting\s*(?:from|at)\s*(\d{1,3}(?:,\d{3})+|\d{3,7})'
+    description: "starting from 5000"
+
+periods:
+  monthly:
+    keywords: ["monthly", "per month", "/month", "/mo", "p.m.", "شهرياً", "شهريا", "في الشهر", "بالشهر"]
+  yearly:
+    keywords: ["yearly", "per year", "annually", "annual", "/year", "/yr", "p.a.", "سنوياً", "سنويا", "في السنة"]
+  hourly:
+    keywords: ["hourly", "per hour", "/hour", "/hr", "في الساعة", "بالساعة"]
+
+special_cases:
+  confidential:
+    keywords: ["confidential", "not disclosed", "سري", "غير معلن"]
+    action: "mark_as_confidential"
+  negotiable:
+    keywords: ["negotiable", "قابل للتفاوض", "حسب الخبرة"]
+    action: "mark_as_negotiable"
+  competitive:
+    keywords: ["competitive", "attractive", "منافس", "مجزي"]
+    action: "mark_as_competitive"

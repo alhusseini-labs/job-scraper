@@ -1,0 +1,11 @@
+# Default code owner for the repository
+* @husseini2000
+
+# Core architecture, schema, and production infrastructure
+/core/ @husseini2000
+/load/ @husseini2000
+/migrations/ @husseini2000
+/pipeline/ @husseini2000
+/Dockerfile @husseini2000
+/docker-compose.yml @husseini2000
+/.github/ @husseini2000

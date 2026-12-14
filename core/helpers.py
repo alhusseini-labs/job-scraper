@@ -1,11 +1,13 @@
 """
 Helper utilities used across the pipeline.
 """
-import os
+
+from datetime import datetime, timezone
 import json
 from pathlib import Path
-from datetime import datetime, timezone
-from typing import Any, Dict
+from typing import Any
+
+from pathvalidate import sanitize_filename
 from slugify import slugify
 
 
@@ -22,69 +24,40 @@ def get_data_dir(subdir: str = "") -> Path:
 
 
 def get_timestamp() -> str:
-    """Get current timestamp in ISO format."""
+    """Get current timestamp in ISO format (UTC)."""
     return datetime.now(timezone.utc).isoformat()
 
 
 def get_date_string() -> str:
-    """Get current date as string (YYYY-MM-DD)."""
+    """Get current date as string (YYYY-MM-DD, UTC)."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
 def save_json(data: Any, filepath: Path) -> None:
-    """
-    Save data to JSON file.
-    
-    Args:
-        data: Data to save
-        filepath: Path to save to
-    """
+    """Save data to JSON file."""
     filepath.parent.mkdir(parents=True, exist_ok=True)
-    
-    with open(filepath, 'w', encoding='utf-8') as f:
+
+    with open(filepath, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False, default=str)
 
 
 def load_json(filepath: Path) -> Any:
-    """
-    Load data from JSON file.
-    
-    Args:
-        filepath: Path to load from
-        
-    Returns:
-        Loaded data
-    """
-    with open(filepath, 'r', encoding='utf-8') as f:
+    """Load data from JSON file."""
+    with open(filepath, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def ensure_dir(path: Path) -> Path:
-    """
-    Ensure a directory exists, creating it if needed.
-    
-    Args:
-        path: Directory path
-        
-    Returns:
-        The path (for chaining)
-    """
+    """Ensure a directory exists, creating it if needed."""
     path.mkdir(parents=True, exist_ok=True)
     return path
 
 
-def slugify(text: str) -> str:
-    """
-    Convert text to URL-safe slug.
-    
-    Args:
-        text: Text to slugify
-        
-    Returns:
-        Slugified text
-    """
-    
-    # Make a slug from the given text.
-    slug = slugify(text)
-    
-    return slug
+def slugify_string(text: str) -> str:
+    """Convert text to URL-safe slug."""
+    return str(slugify(text))
+
+
+def sanitized_filename(filename: str) -> str:
+    """Sanitize a filename to be filesystem-safe."""
+    return str(sanitize_filename(filename))

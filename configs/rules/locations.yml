@@ -1,0 +1,61 @@
+# MENA Location & Work Arrangement Normalization Rules
+
+countries:
+  AE:
+    name: "United Arab Emirates"
+    aliases: ["uae", "u.a.e", "united arab emirates", "emirates", "الإمارات", "الامارات"]
+    cities:
+      Dubai: ["dubai", "دبي"]
+      Abu Dhabi: ["abu dhabi", "abudhabi", "أبوظبي", "ابوظبي", "أبو ظبي"]
+      Sharjah: ["sharjah", "الشارقة"]
+      Ajman: ["ajman", "عجمان"]
+      Ras Al Khaimah: ["ras al khaimah", "rak", "رأس الخيمة"]
+  SA:
+    name: "Saudi Arabia"
+    aliases: ["saudi arabia", "ksa", "k.s.a", "saudi", "السعودية", "المملكة العربية السعودية"]
+    cities:
+      Riyadh: ["riyadh", "الرياض"]
+      Jeddah: ["jeddah", "جدة", "جده"]
+      Dammam: ["dammam", "الدمام"]
+      Khobar: ["khobar", "al khobar", "الخبر"]
+      NEOM: ["neom", "نيوم"]
+  EG:
+    name: "Egypt"
+    aliases: ["egypt", "مصر", "جمهورية مصر العربية"]
+    cities:
+      Cairo: ["cairo", "new cairo", "maadi", "nasr city", "القاهرة", "القاهره"]
+      Giza: ["giza", "6th of october", "smart village", "sheikh zayed", "الجيزة", "الجيزه"]
+      Alexandria: ["alexandria", "alex", "الإسكندرية", "الاسكندرية"]
+  QA:
+    name: "Qatar"
+    aliases: ["qatar", "قطر"]
+    cities:
+      Doha: ["doha", "الدوحة", "الدوحه"]
+  KW:
+    name: "Kuwait"
+    aliases: ["kuwait", "الكويت"]
+    cities:
+      Kuwait City: ["kuwait city", "مدينة الكويت"]
+  JO:
+    name: "Jordan"
+    aliases: ["jordan", "الأردن", "الاردن"]
+    cities:
+      Amman: ["amman", "عمان"]
+  BH:
+    name: "Bahrain"
+    aliases: ["bahrain", "البحرين"]
+    cities:
+      Manama: ["manama", "المنامة"]
+  OM:
+    name: "Oman"
+    aliases: ["oman", "عمان", "سلطنة عمان"]
+    cities:
+      Muscat: ["muscat", "مسقط"]
+
+work_arrangements:
+  Remote:
+    keywords: ["remote", "work from home", "wfh", "عمل عن بعد", "عن بعد"]
+  Hybrid:
+    keywords: ["hybrid", "هجين", "عمل هجين"]
+  On-site:
+    keywords: ["on-site", "onsite", "on site", "in-office", "حضوري", "من المقر"]

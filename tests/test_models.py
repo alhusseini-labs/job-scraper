@@ -24,8 +24,22 @@ def test_job_listing_creation():
     assert job.job_id == "wazzuf_12345"
     assert job.title == "Software Engineer"
     assert job.company == "Tech Corp"
+    assert job.location == "Cairo, Egypt"
     assert job.is_active is True
     assert isinstance(job.scraped_at, datetime)
+
+
+def test_job_listing_accepts_lowercase_description():
+    job = JobListing(
+        job_id="drjobs_12345",
+        source="drjobs",
+        source_url="https://drjobs.ae/jobs/12345",
+        title="Data Engineer",
+        company="Example Co",
+        description="we build data pipelines.",
+    )
+
+    assert job.description == "we build data pipelines."
 
 
 def test_job_listing_with_salary():
@@ -98,7 +112,7 @@ def test_job_listing_required_fields():
             title="Software Engineer",
             company="Tech Corp",
             location="Cairo, Egypt",
-            description="an exciting role"
+            description=""
         )
     
     errors = exc_info.value.errors()
@@ -107,8 +121,22 @@ def test_job_listing_required_fields():
 
 def test_job_listing_enums():
     """
-    Test that invalid enum values raise validation errors.
+    Test that valid enum values are accepted and invalid enum values raise validation errors.
     """
+    valid_job = JobListing(
+        job_id="wazzuf_12345",
+        source="wuzzuf",
+        source_url="https://wuzzuf.net/jobs/software-engineer-12345",
+        title="Software Engineer",
+        company="Tech Corp",
+        location="Cairo, Egypt",
+        description="An exciting role in a dynamic company.",
+        job_type=JobType.FULL_TIME,
+        seniority=SeniorityLevel.MANAGER,
+    )
+    assert valid_job.job_type == "full_time"
+    assert valid_job.seniority == "manager"
+
     with pytest.raises(ValidationError) as exc_info:
         JobListing(
             job_id="wazzuf_12345",
@@ -118,11 +146,11 @@ def test_job_listing_enums():
             company="Tech Corp",
             location="Cairo, Egypt",
             description="An exciting role in a dynamic company.",
-            job_type=JobType.FULL_TIME  # Invalid enum value
+            job_type="not_a_valid_job_type",
         )
-    
+
     errors = exc_info.value.errors()
-    assert any(error['loc'][0] == 'job_type' for error in errors)
+    assert any(error["loc"][0] == "job_type" for error in errors)
 
 
 def test_job_listing_string_representation():

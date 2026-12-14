@@ -21,9 +21,14 @@ wheels/
 *.egg
 
 # Virtual Environment
+.venv/
 venv/
 ENV/
 env/
+
+# Type checking & linting caches
+.mypy_cache/
+.ruff_cache/
 
 # IDE
 .vscode/
@@ -57,9 +62,11 @@ metadata/run_history.json
 htmlcov/
 .tox/
 
-# Environment variables
+# Environment variables (CRITICAL - Never commit these!)
 .env
 .env.local
+.env.*.local
+*.env
 
 # Database files
 *.db
