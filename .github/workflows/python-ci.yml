@@ -27,14 +27,13 @@ jobs:
         pip install -r requirements.txt
     
     - name: Run Black (code formatting check)
-      run: black --check extract/ transform/ load/ pipeline/ core/ cli.py
+      run: black --check extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py
     
     - name: Run Flake8 (linting)
-      run: flake8 extract/ transform/ load/ pipeline/ core/ --max-line-length=100 --extend-ignore=E203,W503
+      run: flake8 extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py --max-line-length=100 --extend-ignore=E203,W503
     
     - name: Run MyPy (type checking)
-      run: mypy extract/ transform/ load/ pipeline/ core/ --ignore-missing-imports
-      continue-on-error: true  # Don't fail on type hints yet
+      run: mypy extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py --ignore-missing-imports
 
   test:
     name: Test Suite

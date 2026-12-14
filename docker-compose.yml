@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-job_scraper}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-job_scraper}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-job_scraper} -d ${POSTGRES_DB:-job_scraper}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  prefect-server:
+    image: prefecthq/prefect:3-python3.11
+    restart: unless-stopped
+    command: prefect server start --host 0.0.0.0
+    ports:
+      - "4200:4200"
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+
+  migrate:
+    build:
+      context: .
+      target: base
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      JOB_SCRAPER_ENVIRONMENT: production
+      JOB_SCRAPER_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-job_scraper}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-job_scraper}
+    entrypoint: ["alembic"]
+    command: ["upgrade", "head"]
+
+  scraper:
+    build:
+      context: .
+      target: base
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      JOB_SCRAPER_ENVIRONMENT: production
+      JOB_SCRAPER_LOG_LEVEL: ${JOB_SCRAPER_LOG_LEVEL:-INFO}
+      JOB_SCRAPER_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-job_scraper}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-job_scraper}
+      JOB_SCRAPER_ALERT_WEBHOOK_URL: ${JOB_SCRAPER_ALERT_WEBHOOK_URL:-}
+      PREFECT_API_URL: http://prefect-server:4200/api
+    volumes:
+      - ./data:/app/data
+    command: ["pipeline", "--all", "--export-parquet", "--mark-stale"]
+
+volumes:
+  pg_data:

@@ -24,23 +24,24 @@ Designed for Data Engineering & Python practice using real-world scraping and pi
 
 ## 🔔 Current Status
 
-- **Status:** Active development — latest work on Pydantic models, packaging, and `Makefile`.
-- **Branch:** `chore/pydantic-packaging-makefile`
-- **Implemented:** Project skeleton, modular extract/transform/load layers, example scrapers, and basic test scaffolding.
-- **In Progress:** Pydantic-based data models, packaging improvements (pyproject/packaging), Makefile updates, and CI integration.
-- **Notes:** This repository is actively developed; some features and tests may be incomplete. Run `pytest -q` locally and review `requirements.txt` before using in production.
+- **Status:** Full end-to-end ETL pipeline implemented and containerized (PostgreSQL 16 + Alembic + Parquet/CSV + Prefect + optional Playwright).
+- **Implemented:**
+  - **Extract:** Shared `BaseScraper`, RFC-aligned `RobotsPolicy`, same-site URL guard, dynamic scraper registry, optional Playwright `BrowserFetcher`, and reference Dr.Job UAE adapter (`drjobs`).
+  - **Transform:** Bilingual Arabic/English text normalization, Eastern Arabic numeral conversion, PII scrubbing, rule-driven salary/seniority/location/skill extractors (`configs/rules/`), cross-board deduplication, and JSONL quarantine.
+  - **Load:** SQLAlchemy 2.0 ORM (`companies`, `jobs`, `job_skills`, `pipeline_runs`), idempotent upserts with lifecycle tracking (`first_seen_at`, `last_seen_at`, `is_active`), Alembic migrations, and CSV / date-partitioned Parquet exports.
+  - **Orchestrate & Operate:** `PipelineRunner` with per-site failure isolation, full CLI (`pipeline`, `scrape`, `transform`, `load`, `status`, `sites`), Prefect flows, webhook drift/failure alerts, and Docker Compose production stack.
+- **Supported site:** `drjobs` is active; additional MENA boards in `configs/sites.yml` are disabled until their adapters and ToS/robots.txt checks are completed (see [docs/site_compliance_matrix.md](docs/site_compliance_matrix.md) and [docs/adding_a_site_adapter.md](docs/adding_a_site_adapter.md)).
+- **Responsible use:** All scrapers enforce `robots.txt` and same-site boundaries and never bypass logins or CAPTCHAs. Review site Terms of Service before use.
 
 ---
 
 # 🚀 Overview
 
-This project is a **production-ready job scraping pipeline** organized into a clean ETL architecture:
+This project is an early-stage job scraper organized around an ETL architecture:
 
 **Extract → Transform → Load → Automate**
 
-You can scrape multiple job boards (Wuzzuf, GulfTalent, Bayt, etc.), clean and normalize the data, extract metadata (tags, salary, seniority), dedupe jobs, load into SQLite/CSV, and schedule daily runs.
-
-The entire pipeline is fully modular, configurable, and extendable — every site scraper lives in its own file.
+Currently, the extraction stage supports public Dr.Job UAE listing pages. The other ETL stages and additional job-board adapters remain planned work.
 
 ---
 
@@ -48,76 +49,21 @@ The entire pipeline is fully modular, configurable, and extendable — every sit
 
 ```
 job-scraper/
-├── README.md
-├── requirements.txt
-├── Makefile
 ├── cli.py
-│
+├── configs/sites.yml
+├── core/
+│   ├── config.py
+│   ├── exceptions.py
+│   ├── helpers.py
+│   └── models.py
 ├── extract/
-│   ├── base_scraper.py
-│   ├── wuzzuf.py
-│   ├── gulftalent.py
-│   ├── naukrigulf.py
-│   ├── tanqeeb.py
 │   ├── drjobs.py
-│   ├── bayt.py
-│   ├── laimoon.py
-│   ├── akhtaboot.py
-│   ├── example_site.py
 │   └── utils/
 │       ├── fetch.py
-│       ├── rate_limit.py
-│       ├── parse.py
-│       └── logger.py
-│
-├── transform/
-│   ├── normalize.py
-│   ├── clean_text.py
-│   ├── extract_metadata.py
-│   ├── dedupe.py
-│   └── text_normalization/
-│       ├── arabic.py
-│       ├── english.py
-│       ├── html.py
-│       └── unicode.py
-│
-├── load/
-│   ├── to_csv.py
-│   ├── to_sqlite.py
-│   ├── to_parquet.py
-│   ├── merge.py
-│   └── schema.py
-│
-├── pipeline/
-│   ├── runner.py
-│   ├── scheduler.py
-│   └── validation.py
-│
-├── core/
-│   ├── models.py
-│   ├── helpers.py
-│   └── exceptions.py
-│
-├── configs/
-│   ├── sites.yml
-│   └── rules/
-│       ├── salary.yml
-│       ├── seniority.yml
-│       └── tags.yml
-│
-├── data/
-│   ├── raw/
-│   ├── intermediate/
-│   ├── processed/
-│   └── logs/
-│
-├── metadata/
-│   ├── run_history.json
-│   ├── cache/
-│   └── mapping/
-│
-└── scripts/
-    └── run_pipeline.sh
+│       ├── logger.py
+│       └── rate_limit.py
+├── job_scraper/cli.py
+└── tests/
 ```
 
 ---
@@ -142,38 +88,49 @@ env\Scripts\activate           # Windows
 ## 3️⃣ Install dependencies
 
 ```bash
-pip install -r requirements.txt
+pip install -e ".[dev]"
 ```
 
-Or if you're using Poetry:
+For JavaScript-rendered sites (optional Playwright support):
 
 ```bash
-poetry install
+pip install -e ".[browser]"
+playwright install chromium
 ```
 
 ---
 
 # ▶️ Quick Start
 
-### **Run entire ETL pipeline**
+### **Run the full ETL pipeline locally**
 
 ```bash
-python cli.py run-all
+# Inspect registered & enabled adapters
+job-scraper sites
+
+# Run Extract -> Transform -> Load (with CSV export)
+job-scraper pipeline --all --pages 1 --export-csv
+
+# Check active jobs and run history
+job-scraper status
 ```
 
-### **Run per-stage**
+### **Run individual stages**
 
 ```bash
-python cli.py extract
-python cli.py transform
-python cli.py load
+python cli.py scrape --site drjobs --pages 2 --output data/raw/drjobs.jsonl
+python cli.py transform --input data/raw/drjobs.jsonl --output data/intermediate/drjobs_clean.jsonl
+python cli.py load --input data/intermediate/drjobs_clean.jsonl --target db
 ```
 
-### **Scrape one site**
+### **Run the production stack with Docker Compose (PostgreSQL 16 + Prefect + Alembic)**
 
 ```bash
-python cli.py extract --site wuzzuf
+cp .env.example .env
+docker compose up --build
 ```
+
+Prefect UI will be available at `http://localhost:4200` and PostgreSQL at `localhost:5432`. See [docs/adr/0001-production-stack.md](docs/adr/0001-production-stack.md) for architecture decisions.
 
 ---
 
@@ -187,9 +144,9 @@ pytest -q
 
 # 🎯 Features
 
-### ✅ Modular scrapers
+### ✅ First site adapter
 
-Each job site has its own Python scraper.
+Dr.Job UAE public job listings are currently supported. Additional configured sites are not implemented yet.
 
 ### ✅ Config-driven
 
@@ -199,28 +156,17 @@ Enable/disable sites or adjust rate limits in:
 configs/sites.yml
 ```
 
-### ✅ Strong Transform Layer
+### 🚧 Planned transform layer
 
-* HTML & emoji cleaning
-* Arabic + English normalization
-* Salary extraction
-* Seniority detection
-* Skill tag extraction (Python, SQL, AWS, Airflow, etc.)
-* Duplicate job removal
+Normalization, salary/seniority extraction, skill tagging, and duplicate removal are future work.
 
-### ✅ Multiple Load Targets
+### 🚧 Planned load targets
 
-* CSV
-* SQLite
-* Parquet
+CSV, SQLite, and Parquet output are not implemented yet; current output is JSONL.
 
-### ✅ Pipeline Automation
+### 🚧 Planned pipeline automation
 
-Use `pipeline/runner.py` or run via cron using:
-
-```
-scripts/run_pipeline.sh
-```
+The ETL runner and scheduler are not implemented yet.
 
 ---
 

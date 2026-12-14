@@ -16,7 +16,20 @@ from extract.utils.logger import (
 def temp_log_dir():
     """Create temporary directory for logs."""
     with tempfile.TemporaryDirectory() as tmpdir:
-        yield Path(tmpdir)
+        log_dir = Path(tmpdir)
+        try:
+            yield log_dir
+        finally:
+            root_logger = logging.getLogger()
+            for handler in root_logger.handlers[:]:
+                if isinstance(handler, logging.FileHandler):
+                    try:
+                        if Path(handler.baseFilename).parent == log_dir:
+                            root_logger.removeHandler(handler)
+                            handler.close()
+                    except OSError:
+                        root_logger.removeHandler(handler)
+                        handler.close()
 
 
 class TestLoggingSetup:

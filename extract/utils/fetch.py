@@ -1,35 +1,77 @@
-# extract/utils/fetch.py
-import requests
+"""HTTP fetching with bounded retries, timeouts, and optional request pacing."""
+
+import logging
 from time import sleep
-from typing import Optional
+from typing import Mapping, Optional
+
+import requests
+
+from core.exceptions import NetworkError
+from extract.utils.rate_limit import RateLimiter
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_HEADERS = {
     "User-Agent": "job-scraper-bot/0.1 (+https://github.com/husseini2000/job-scraper)"
 }
 
-def fetch(url: str, headers: Optional[dict] = None, retries: int = 3, delay: int = 2) -> Optional[str]:
-    """Fetch the content of a URL with optional retries.
 
-    Args:
-        url (str): The URL to fetch.
-        headers (Optional[dict]): Optional HTTP headers to include in the request.
-        retries (int): Number of retries in case of failure.
-        delay (int): Delay in seconds between retries.
+def fetch(
+    url: str,
+    headers: Optional[Mapping[str, str]] = None,
+    retries: int = 3,
+    delay: float = 1.0,
+    timeout: float = 30.0,
+    rate_limiter: Optional[RateLimiter] = None,
+) -> str:
+    """Fetch a URL, retry transient failures, and raise on unsuccessful requests.
 
-    Returns:
-        Optional[str]: The content of the response if successful, None otherwise.
+    ``retries`` is the maximum number of attempts. Non-transient HTTP errors,
+    including 403, are surfaced immediately rather than retried.
     """
-    if headers is None:
-        headers = DEFAULT_HEADERS
+    if retries < 1:
+        raise ValueError("retries must be at least 1")
+    if delay < 0:
+        raise ValueError("delay cannot be negative")
+    if timeout <= 0:
+        raise ValueError("timeout must be positive")
+
+    request_headers = dict(headers) if headers is not None else DEFAULT_HEADERS
 
     for attempt in range(retries):
+        if rate_limiter is not None:
+            rate_limiter.wait()
+
         try:
-            response = requests.get(url, headers=headers)
+            response = requests.get(url, headers=request_headers, timeout=timeout)
             response.raise_for_status()
             return response.text
-        except requests.RequestException as e:
-            print(f"Attempt {attempt + 1} failed: {e}")
-            sleep(delay)
+        except requests.RequestException as exc:
+            response = getattr(exc, "response", None)
+            status_code = response.status_code if response is not None else None
+            transient_status = status_code is None or status_code == 429 or status_code >= 500
+            if not transient_status or attempt == retries - 1:
+                raise NetworkError(
+                    f"Unable to fetch {url} after {attempt + 1} attempt(s): {exc}"
+                ) from exc
 
-    print("All attempts to fetch the URL have failed.")
-    return None
+            retry_delay = delay * (2**attempt)
+            if response is not None:
+                retry_after = response.headers.get("Retry-After")
+                if retry_after:
+                    try:
+                        retry_delay = max(retry_delay, float(retry_after))
+                    except ValueError:
+                        logger.warning("Ignoring invalid Retry-After header for %s", url)
+
+            logger.warning(
+                "Fetch attempt %s/%s failed for %s; retrying in %.1f seconds: %s",
+                attempt + 1,
+                retries,
+                url,
+                retry_delay,
+                exc,
+            )
+            sleep(retry_delay)
+
+    raise NetworkError(f"Unable to fetch {url}")

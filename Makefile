@@ -70,9 +70,9 @@ test:
 # ─────────────────────────────────────────────
 lint:
 	@echo "Running flake8..."
-	$(VENV_PY) -m flake8 extract/ transform/ load/ pipeline/ core/ --max-line-length=100
+	$(VENV_PY) -m flake8 extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py --max-line-length=100 --extend-ignore=E203,W503
 	@echo "Running mypy..."
-	$(VENV_PY) -m mypy extract/ transform/ load/ pipeline/ core/ --ignore-missing-imports
+	$(VENV_PY) -m mypy extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py --ignore-missing-imports
 	@echo "✓ Linting complete!"
 
 # ─────────────────────────────────────────────
@@ -80,7 +80,7 @@ lint:
 # ─────────────────────────────────────────────
 format:
 	@echo "Formatting code with black..."
-	$(VENV_PY) -m black extract/ transform/ load/ pipeline/ core/ cli.py
+	$(VENV_PY) -m black extract/ transform/ load/ pipeline/ core/ job_scraper/ cli.py
 	@echo "✓ Code formatted!"
 
 # ─────────────────────────────────────────────

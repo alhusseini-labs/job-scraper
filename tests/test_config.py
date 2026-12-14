@@ -25,14 +25,21 @@ class TestConfigLoader:
         assert len(sites) > 0
     
     def test_get_site_config(self):
-        """Test getting configuration for a specific site."""
+        """Test getting configuration for an enabled site."""
         loader = get_config_loader()
-        wuzzuf_config = loader.get_site_config('wuzzuf')
+        drjobs_config = loader.get_site_config('drjobs')
         
-        assert wuzzuf_config['enabled'] is True
-        assert 'base_url' in wuzzuf_config
-        assert 'rate_limit' in wuzzuf_config
-        assert wuzzuf_config['base_url'] == "https://wuzzuf.net"
+        assert drjobs_config['enabled'] is True
+        assert 'base_url' in drjobs_config
+        assert 'rate_limit' in drjobs_config
+        assert drjobs_config['base_url'] == "https://www.drjobs.ae"
+        assert drjobs_config['fetch_mode'] == "http"
+
+    def test_get_site_config_disabled_site(self):
+        """Test that disabled sites raise ConfigurationError."""
+        loader = get_config_loader()
+        with pytest.raises(ConfigurationError, match="disabled"):
+            loader.get_site_config('wuzzuf')
     
     def test_get_site_config_invalid_site(self):
         """Test that invalid site raises error."""
@@ -69,8 +76,7 @@ class TestConfigLoader:
         enabled = loader.get_enabled_sites()
         
         assert isinstance(enabled, list)
-        assert 'wuzzuf' in enabled
-        assert len(enabled) > 0
+        assert enabled == ['drjobs']
 
 
 class TestAppConfig:
@@ -120,8 +126,8 @@ class TestConvenienceFunctions:
     
     def test_get_site_config_function(self):
         """Test get_site_config convenience function."""
-        config = get_site_config('wuzzuf')
-        assert config['base_url'] == "https://wuzzuf.net"
+        config = get_site_config('drjobs')
+        assert config['base_url'] == "https://www.drjobs.ae"
     
     def test_get_rules_function(self):
         """Test get_rules convenience function."""
