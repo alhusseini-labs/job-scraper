@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 import threading
 from typing import Callable, Dict, List, Optional
@@ -11,6 +12,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from api.demo_seed import seed_demo_data_if_empty
 from api.repository import JobQueryRepository
 from api.schemas import (
     AnalyticsResponse,
@@ -45,6 +47,8 @@ def create_app(
 
     loader = DatabaseLoader(database_url=database_url)
     loader.init_schema()
+    if os.getenv("JOB_SCRAPER_SEED_DEMO", "false").lower() == "true":
+        seed_demo_data_if_empty(loader)
     repo = JobQueryRepository(loader)
 
     pipeline_lock = threading.Lock()

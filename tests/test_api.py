@@ -141,3 +141,14 @@ def test_pipeline_trigger_endpoint_executes_and_records_run(tmp_path):
     assert runs[0]["status"] == "success"
     assert runs[0]["jobs_loaded"] == 1
     loader.dispose()
+
+
+def test_demo_seed_populates_empty_db_when_enabled(monkeypatch, tmp_path):
+    monkeypatch.setenv("JOB_SCRAPER_SEED_DEMO", "true")
+    db_url = f"sqlite:///{(tmp_path / 'demo.db').as_posix()}"
+
+    client = TestClient(create_app(database_url=db_url))
+    analytics = client.get("/api/analytics").json()
+    assert analytics["active_jobs"] == 5
+    assert analytics["jobs_with_salary"] == 5
+    assert len(analytics["top_skills"]) > 0

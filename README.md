@@ -132,6 +132,13 @@ python cli.py transform --input data/raw/drjobs.jsonl --output data/intermediate
 python cli.py load --input data/intermediate/drjobs_clean.jsonl --target db
 ```
 
+### **One-Click Cloud Deploy (Render / Railway)**
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/alhusseini-labs/job-scraper)
+
+- **Render:** Uses [render.yaml](render.yaml) (free Python web service, `/api/health` check, pre-seeded bilingual MENA demo dataset via `JOB_SCRAPER_SEED_DEMO=true`, and optional PostgreSQL via `JOB_SCRAPER_DATABASE_URL`).
+- **Railway:** Uses [railway.json](railway.json) + [Dockerfile](Dockerfile) with automatic `$PORT` binding.
+
 ### **Run the production stack with Docker Compose (PostgreSQL 16 + Prefect + Alembic)**
 
 ```bash

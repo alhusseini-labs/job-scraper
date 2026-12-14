@@ -1,0 +1,28 @@
+# Render Blueprint — One-Click Deploy for MENA Job Intelligence (FastAPI + Web UI)
+# Docs: https://docs.render.com/blueprint-spec
+
+services:
+  - type: web
+    name: mena-job-scraper
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: pip install --upgrade pip && pip install .
+    startCommand: uvicorn api.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: JOB_SCRAPER_ENVIRONMENT
+        value: production
+      - key: JOB_SCRAPER_LOG_LEVEL
+        value: INFO
+      - key: JOB_SCRAPER_SEED_DEMO
+        value: "true"
+      # Optional: connect an external PostgreSQL database (e.g., Neon, Supabase, or Render Postgres)
+      # - key: JOB_SCRAPER_DATABASE_URL
+      #   sync: false
+      # Optional: Slack/Discord webhook for zero-yield & failure alerts
+      # - key: JOB_SCRAPER_ALERT_WEBHOOK_URL
+      #   sync: false
