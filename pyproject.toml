@@ -61,9 +61,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/husseini2000/job-scraper"
-Repository = "https://github.com/husseini2000/job-scraper"
-"Bug Tracker" = "https://github.com/husseini2000/job-scraper/issues"
+Homepage = "https://github.com/alhusseini-labs/job-scraper"
+Repository = "https://github.com/alhusseini-labs/job-scraper"
+"Bug Tracker" = "https://github.com/alhusseini-labs/job-scraper/issues"
 
 [build-system]
 requires = ["setuptools>=61.0", "wheel"]
@@ -95,7 +95,7 @@ max-line-length = 100
 extend-ignore = ["E203"]
 
 [tool.mypy]
-python_version = 3.10
+python_version = "3.10"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

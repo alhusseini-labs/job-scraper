@@ -236,9 +236,7 @@ class DatabaseLoader:
         """Fetch recent PipelineRun records ordered newest first."""
         with self._session_factory() as session:
             stmt = (
-                select(PipelineRunRecord)
-                .order_by(PipelineRunRecord.start_time.desc())
-                .limit(limit)
+                select(PipelineRunRecord).order_by(PipelineRunRecord.start_time.desc()).limit(limit)
             )
             records = list(session.scalars(stmt))
             return [

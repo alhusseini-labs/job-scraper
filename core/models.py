@@ -183,9 +183,7 @@ class JobListing(BaseModel):
     is_active: bool = Field(
         default=True, description="Indicates if the job listing is still active"
     )
-    is_remote: Optional[bool] = Field(
-        default=False, description="Indicates if the job is remote"
-    )
+    is_remote: Optional[bool] = Field(default=False, description="Indicates if the job is remote")
     has_salary_info: bool = False
 
     @field_validator("title", "company", "description")
@@ -284,7 +282,7 @@ class ScraperConfig(BaseModel):
     rate_limit: int = Field(10, description="Maximum number of requests per minute")
     max_pages: int = Field(50, description="Maximum listing pages to fetch per run")
     user_agent: str = Field(
-        default="job-scraper-bot/0.1 (+https://github.com/husseini2000/job-scraper)",
+        default="job-scraper-bot/0.1 (+https://github.com/alhusseini-labs/job-scraper)",
         description="User-Agent string for HTTP requests",
     )
     request_timeout: int = Field(30, description="Timeout for HTTP requests in seconds")

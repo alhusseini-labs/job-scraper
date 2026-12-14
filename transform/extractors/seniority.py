@@ -52,6 +52,7 @@ class SeniorityExtractor:
             if 0 <= min_y <= 50:
                 return ExperienceRequirement(
                     min_years=min_y,
+                    max_years=None,
                     original_text=min_match.group(0),
                 )
 
