@@ -4,9 +4,17 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+from pydantic import HttpUrl, TypeAdapter
+
 from core.models import JobListing, PipelineRun
 from load.database import DatabaseLoader
 from transform.pipeline import TransformPipeline
+
+_URL_ADAPTER = TypeAdapter(HttpUrl)
+
+
+def _url(raw: str) -> HttpUrl:
+    return _URL_ADAPTER.validate_python(raw)
 
 
 def seed_demo_data_if_empty(loader: DatabaseLoader) -> int:
@@ -19,7 +27,7 @@ def seed_demo_data_if_empty(loader: DatabaseLoader) -> int:
         JobListing(
             job_id="drjobs_demo_001",
             source="drjobs",
-            source_url="https://www.drjobs.ae/jobs/senior-data-engineer-dubai-demo001",
+            source_url=_url("https://www.drjobs.ae/jobs/senior-data-engineer-dubai-demo001"),
             title="Senior Data Engineer",
             company="Emirates Cloud Analytics",
             location="Dubai - UAE",
@@ -34,7 +42,7 @@ def seed_demo_data_if_empty(loader: DatabaseLoader) -> int:
         JobListing(
             job_id="drjobs_demo_002",
             source="drjobs",
-            source_url="https://www.drjobs.ae/jobs/analytics-engineer-riyadh-demo002",
+            source_url=_url("https://www.drjobs.ae/jobs/analytics-engineer-riyadh-demo002"),
             title="Lead Analytics Engineer",
             company="Riyadh FinTech Group",
             location="Riyadh, Saudi Arabia",
@@ -48,7 +56,7 @@ def seed_demo_data_if_empty(loader: DatabaseLoader) -> int:
         JobListing(
             job_id="drjobs_demo_003",
             source="drjobs",
-            source_url="https://www.drjobs.ae/jobs/data-platform-engineer-cairo-demo003",
+            source_url=_url("https://www.drjobs.ae/jobs/data-platform-engineer-cairo-demo003"),
             title="Mid-Level Data Platform Engineer",
             company="Nile Data Labs",
             location="القاهرة، مصر",
@@ -63,7 +71,7 @@ def seed_demo_data_if_empty(loader: DatabaseLoader) -> int:
         JobListing(
             job_id="drjobs_demo_004",
             source="drjobs",
-            source_url="https://www.drjobs.ae/jobs/junior-data-engineer-doha-demo004",
+            source_url=_url("https://www.drjobs.ae/jobs/junior-data-engineer-doha-demo004"),
             title="Junior Data Engineer",
             company="Doha Digital Ventures",
             location="Doha, Qatar",
@@ -77,7 +85,7 @@ def seed_demo_data_if_empty(loader: DatabaseLoader) -> int:
         JobListing(
             job_id="drjobs_demo_005",
             source="drjobs",
-            source_url="https://www.drjobs.ae/jobs/streaming-engineer-abudhabi-demo005",
+            source_url=_url("https://www.drjobs.ae/jobs/streaming-engineer-abudhabi-demo005"),
             title="Senior Streaming Data Engineer",
             company="Abu Dhabi Mobility AI",
             location="Abu Dhabi - UAE",

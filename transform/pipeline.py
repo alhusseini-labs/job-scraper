@@ -139,9 +139,7 @@ class TransformPipeline:
         for record in records:
             try:
                 job = (
-                    record
-                    if isinstance(record, JobListing)
-                    else JobListing.model_validate(record)
+                    record if isinstance(record, JobListing) else JobListing.model_validate(record)
                 )
                 transformed.append(self.transform_job(job))
             except (PydanticValidationError, ValueError) as exc:

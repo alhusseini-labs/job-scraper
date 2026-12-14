@@ -67,9 +67,7 @@ class RobotsPolicy:
             return True
 
         longest_match = max(length for length, _ in matching_rules)
-        return any(
-            is_allowed for length, is_allowed in matching_rules if length == longest_match
-        )
+        return any(is_allowed for length, is_allowed in matching_rules if length == longest_match)
 
     def ensure_allowed(self, url: str) -> None:
         """Raise ScraperError if robots.txt disallows fetching url."""

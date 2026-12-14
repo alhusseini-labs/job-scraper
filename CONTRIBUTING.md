@@ -18,7 +18,7 @@ Thank you for considering contributing! This document outlines our development w
 ### 1. Fork and Clone
 ```bash
 # Fork the repository on GitHub, then:
-git clone https://github.com/husseini2000/job-scraper.git
+git clone https://github.com/alhusseini-labs/job-scraper.git
 cd job-scraper
 ```
 
@@ -37,7 +37,7 @@ make test
 ### 3. Configure Git
 ```bash
 # Set up upstream remote
-git remote add upstream https://github.com/husseini2000/job-scraper.git
+git remote add upstream https://github.com/alhusseini-labs/job-scraper.git
 
 # Verify remotes
 git remote -v

@@ -34,9 +34,7 @@ _LATIN_LETTER_RE = re.compile(r"[A-Za-z]")
 
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 # Matches international or local phone numbers (at least 9 digits, with optional +, spaces, dashes)
-_PHONE_RE = re.compile(
-    r"(?<!\d)(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,4}\d{3,4}(?!\d)"
-)
+_PHONE_RE = re.compile(r"(?<!\d)(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,4}\d{3,4}(?!\d)")
 
 
 def convert_arabic_digits(text: str) -> str:

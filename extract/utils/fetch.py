@@ -12,7 +12,7 @@ from extract.utils.rate_limit import RateLimiter
 logger = logging.getLogger(__name__)
 
 DEFAULT_HEADERS = {
-    "User-Agent": "job-scraper-bot/0.1 (+https://github.com/husseini2000/job-scraper)"
+    "User-Agent": "job-scraper-bot/0.1 (+https://github.com/alhusseini-labs/job-scraper)"
 }
 
 
@@ -47,8 +47,8 @@ def fetch(
             response.raise_for_status()
             return response.text
         except requests.RequestException as exc:
-            response = getattr(exc, "response", None)
-            status_code = response.status_code if response is not None else None
+            err_response = getattr(exc, "response", None)
+            status_code = err_response.status_code if err_response is not None else None
             transient_status = status_code is None or status_code == 429 or status_code >= 500
             if not transient_status or attempt == retries - 1:
                 raise NetworkError(
@@ -56,8 +56,8 @@ def fetch(
                 ) from exc
 
             retry_delay = delay * (2**attempt)
-            if response is not None:
-                retry_after = response.headers.get("Retry-After")
+            if err_response is not None:
+                retry_after = err_response.headers.get("Retry-After")
                 if retry_after:
                     try:
                         retry_delay = max(retry_delay, float(retry_after))

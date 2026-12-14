@@ -108,6 +108,11 @@ jobs:
       run: |
         python -c "from core.models import JobListing; print('✓ Models import successful')"
         python -c "from core.config import get_config_loader; print('✓ Config import successful')"
+        python -c "from extract.registry import list_registered_scrapers; print('✓ Registry import successful')"
+        python -c "from transform.pipeline import TransformPipeline; print('✓ Transform import successful')"
+        python -c "from load.database import DatabaseLoader; print('✓ Load import successful')"
+        python -c "from pipeline.runner import PipelineRunner; print('✓ Pipeline import successful')"
+        python -c "from api.app import create_app; print('✓ FastAPI app import successful')"
     
     - name: Create artifact
       run: |
