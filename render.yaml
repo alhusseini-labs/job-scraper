@@ -19,7 +19,7 @@ services:
       - key: JOB_SCRAPER_LOG_LEVEL
         value: INFO
       - key: JOB_SCRAPER_SEED_DEMO
-        value: "true"
+        value: "false"
       # Optional: connect an external PostgreSQL database (e.g., Neon, Supabase, or Render Postgres)
       # - key: JOB_SCRAPER_DATABASE_URL
       #   sync: false
