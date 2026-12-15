@@ -170,7 +170,7 @@ docker compose up --build
 
 ### One-Click Cloud Deploy (Render / Railway)
 
-- **Render:** Click the **Deploy to Render** button above (reads [render.yaml](render.yaml), binds `$PORT`, checks `/api/health`, and seeds demo data automatically).
+- **Render:** Click the **Deploy to Render** button above (reads [render.yaml](render.yaml), binds `$PORT`, checks `/api/health`, and starts with a clean database ready for real scrapes from **Pipeline Control**).
 - **Railway:** Connect the repo directly — Railway detects [railway.json](railway.json) and [Dockerfile](Dockerfile).
 
 ---
